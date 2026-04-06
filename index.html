@@ -1,0 +1,1045 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=yes">
+    <title>✨ BrandRimApp Pro | نظام إدارة العملاء</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=Inter:opsz,wght@14..32,400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { font-family: 'Cairo', 'Inter', sans-serif; transition: all 0.2s ease; }
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            animation: fadeIn 0.8s ease-out;
+        }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideRight { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+        @keyframes glowPulse { 0% { box-shadow: 0 0 0 0 rgba(245,158,11,0.4); } 70% { box-shadow: 0 0 0 10px rgba(245,158,11,0); } 100% { box-shadow: 0 0 0 0 rgba(245,158,11,0); } }
+        @keyframes notificationSlide { from { opacity: 0; transform: translateX(50px); } to { opacity: 1; transform: translateX(0); } }
+        @keyframes notificationPulse { 0% { border-right-color: #f59e0b; } 50% { border-right-color: #ef4444; } 100% { border-right-color: #f59e0b; } }
+        @keyframes contactPulse { 0% { transform: scale(1); } 50% { transform: scale(1.03); } 100% { transform: scale(1); } }
+        
+        .glass {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 2rem;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.1);
+            animation: slideUp 0.5s ease-out;
+        }
+        .btn-gradient {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            transition: 0.3s;
+        }
+        .btn-gradient:hover { transform: scale(1.02); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+        .btn-gradient-green {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            transition: 0.3s;
+        }
+        .btn-gradient-green:hover { transform: scale(1.02); box-shadow: 0 10px 20px rgba(0,0,0,0.2); }
+        .stat-card {
+            background: rgba(255,255,255,0.15);
+            backdrop-filter: blur(8px);
+            border-radius: 1.5rem;
+            padding: 1.2rem;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        .stat-card:hover { transform: translateY(-5px); background: rgba(255,255,255,0.25); }
+        
+        /* جدول العملاء */
+        .client-table th {
+            background: rgba(255,255,255,0.2);
+            padding: 0.75rem 0.5rem;
+            font-weight: bold;
+            font-size: 0.85rem;
+            backdrop-filter: blur(4px);
+        }
+        .client-table td {
+            background: rgba(255,255,255,0.05);
+            padding: 0.6rem 0.4rem;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.85rem;
+            transition: all 0.2s;
+        }
+        .client-table tbody tr:nth-child(even) td { background: rgba(255,255,255,0.08); }
+        .client-table tbody tr:hover td { background: rgba(139,92,246,0.3); transform: scale(1.002); }
+        .badge-active { background: #10b981; color: white; padding: 0.2rem 0.6rem; border-radius: 999px; font-size: 0.7rem; }
+        .badge-expiring { background: #f59e0b; color: white; padding: 0.2rem 0.6rem; border-radius: 999px; animation: pulse 1s infinite; }
+        .badge-expired { background: #ef4444; color: white; padding: 0.2rem 0.6rem; border-radius: 999px; }
+        .modal-glass {
+            position: fixed; inset: 0;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            animation: fadeIn 0.2s ease;
+        }
+        .modal-content {
+            background: #1e1b4b;
+            border-radius: 1.5rem;
+            padding: 1.5rem;
+            max-width: 500px;
+            width: 90%;
+            color: white;
+            animation: slideUp 0.3s ease;
+        }
+        .wizard-field {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 1rem;
+            padding: 0.75rem 1rem;
+            color: white;
+            width: 100%;
+            text-align: center;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        .wizard-field:focus {
+            outline: none;
+            background: rgba(255,255,255,0.25);
+            border-color: #f093fb;
+            transform: scale(1.02);
+            box-shadow: 0 0 15px rgba(240,147,251,0.5);
+        }
+        .wizard-label {
+            display: block;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #f0e6ff;
+        }
+        .step-progress { display: flex; justify-content: space-between; margin-bottom: 2rem; gap: 0.5rem; }
+        .step-dot { flex: 1; height: 6px; background: rgba(255,255,255,0.2); border-radius: 3px; transition: all 0.3s; }
+        .step-dot.active { background: linear-gradient(90deg, #f093fb, #f5576c); box-shadow: 0 0 8px #f5576c; animation: glowPulse 1s infinite; }
+        .step-dot.completed { background: #10b981; }
+        .wizard-nav { display: flex; gap: 1rem; margin-top: 1.5rem; }
+        .wizard-btn {
+            flex: 1; padding: 0.7rem; border-radius: 2rem; font-weight: bold; display: flex;
+            align-items: center; justify-content: center; gap: 0.5rem; cursor: pointer; border: none;
+            transition: all 0.2s; font-size: 0.9rem;
+        }
+        .wizard-btn.prev { background: rgba(255,255,255,0.2); color: white; }
+        .wizard-btn.next { background: linear-gradient(135deg, #8b5cf6, #6d28d9); color: white; }
+        .wizard-btn.finish { background: linear-gradient(135deg, #10b981, #059669); color: white; }
+        .wizard-btn:hover { transform: scale(1.02); }
+        
+        /* تحسين واجهة تسجيل الدخول */
+        .auth-input {
+            background: rgba(255,255,255,0.15);
+            border: 1px solid rgba(255,255,255,0.3);
+            border-radius: 1rem;
+            padding: 0.75rem 1rem;
+            color: white;
+            width: 100%;
+            text-align: center;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+        .auth-input:focus {
+            outline: none;
+            background: rgba(255,255,255,0.25);
+            border-color: #f093fb;
+            transform: scale(1.02);
+            box-shadow: 0 0 15px rgba(240,147,251,0.5);
+        }
+        .auth-input::placeholder { color: rgba(255,255,255,0.7); text-align: center; }
+        .auth-card {
+            background: rgba(15,25,45,0.6);
+            backdrop-filter: blur(16px);
+            border-radius: 2rem;
+            padding: 2rem;
+            box-shadow: 0 25px 45px rgba(0,0,0,0.2);
+            animation: slideUp 0.6s ease-out;
+        }
+        .auth-tab { transition: all 0.3s; }
+        .auth-tab.active {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        
+        /* زر تواصل معنا المحسن */
+        .contact-btn-enhanced {
+            background: linear-gradient(135deg, #3b82f6, #2563eb, #1d4ed8);
+            background-size: 200% auto;
+            animation: shimmerContact 3s infinite;
+            transition: all 0.3s;
+            border: none;
+            cursor: pointer;
+        }
+        .contact-btn-enhanced:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 25px -5px rgba(59,130,246,0.5);
+            animation: contactPulse 0.5s ease-out;
+        }
+        @keyframes shimmerContact { 0% { background-position: 0% 50%; } 100% { background-position: 100% 50%; } }
+        
+        .contact-link {
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+        .contact-link:hover {
+            transform: translateX(-5px);
+            background: rgba(255,255,255,0.2);
+        }
+        .verify-wrapper {
+            display: flex; align-items: center; justify-content: center; gap: 0.5rem;
+            background: rgba(255,255,255,0.1); padding: 0.5rem 1rem; border-radius: 2rem;
+            margin: 1rem 0; font-size: 0.85rem; font-weight: 500;
+        }
+        .verify-wrapper input { width: 1.2rem; height: 1.2rem; cursor: pointer; accent-color: #f093fb; }
+        
+        /* إشعارات */
+        .notification-item {
+            background: linear-gradient(135deg, rgba(245,158,11,0.25), rgba(239,68,68,0.15));
+            backdrop-filter: blur(8px);
+            border-right: 4px solid #f59e0b;
+            border-radius: 1rem;
+            padding: 0.8rem 1rem;
+            margin-bottom: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            animation: notificationSlide 0.4s ease-out, notificationPulse 2s infinite;
+        }
+        .notification-item:hover {
+            transform: translateX(-5px);
+            background: linear-gradient(135deg, rgba(245,158,11,0.4), rgba(239,68,68,0.25));
+            border-right-color: #ef4444;
+        }
+        .copy-notif-btn {
+            background: rgba(255,255,255,0.2);
+            padding: 0.3rem 0.8rem;
+            border-radius: 2rem;
+            font-size: 0.7rem;
+            transition: 0.2s;
+        }
+        .copy-notif-btn:hover { background: #3b82f6; transform: scale(1.05); }
+        
+        /* باقات VIP */
+        .vip-plan {
+            background: rgba(255,255,255,0.1);
+            border-radius: 1rem;
+            padding: 0.8rem;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            text-align: center;
+            border: 1px solid rgba(255,255,255,0.2);
+        }
+        .vip-plan:hover {
+            transform: translateY(-5px) scale(1.02);
+            background: rgba(255,255,255,0.2);
+            border-color: #f59e0b;
+        }
+        .vip-plan.selected {
+            background: linear-gradient(135deg, #f59e0b, #d97706);
+            color: #1e1b4b;
+            transform: scale(1.03);
+            border-color: #fbbf24;
+            box-shadow: 0 0 20px rgba(245,158,11,0.6);
+            animation: glowPulse 0.8s ease-out;
+        }
+        .vip-plan.selected i, .vip-plan.selected p { color: #1e1b4b; }
+        
+        .toast {
+            position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+            background: #1f2937; color: white; padding: 0.5rem 1rem;
+            border-radius: 9999px; font-size: 0.875rem; z-index: 1100;
+            animation: slideUp 0.3s ease;
+        }
+        .code-input {
+            background: rgba(255,255,255,0.2);
+            border: 1px solid #f59e0b;
+            border-radius: 1rem;
+            padding: 0.75rem;
+            text-align: center;
+            font-size: 1.5rem;
+            letter-spacing: 0.5rem;
+            color: white;
+            width: 150px;
+            margin: 1rem auto;
+        }
+    </style>
+</head>
+<body class="p-4 min-h-screen flex items-center justify-center">
+
+<div id="app" class="w-full max-w-7xl mx-auto">
+    <!-- شاشة تسجيل الدخول -->
+    <div id="authScreen" class="flex items-center justify-center min-h-[80vh]">
+        <div class="auth-card w-full max-w-md text-center">
+            <div class="flex justify-between items-center mb-6">
+                <h1 class="text-3xl font-bold text-white">brandrim<span class="text-yellow-300">app</span></h1>
+                <div class="relative">
+                    <button id="langBtn" class="bg-white/20 px-3 py-1 rounded-full text-white transition hover:bg-white/30"><span id="langFlag">🇲🇦</span> <span id="langName">العربية</span></button>
+                    <div id="langMenu" class="absolute top-full mt-2 left-0 bg-gray-800 rounded-xl hidden flex-col w-32 z-50 shadow-lg">
+                        <div data-lang="ar" class="lang-opt px-4 py-2 hover:bg-purple-500 cursor-pointer rounded-t-xl">🇲🇦 العربية</div>
+                        <div data-lang="en" class="lang-opt px-4 py-2 hover:bg-purple-500 cursor-pointer">🇬🇧 English</div>
+                        <div data-lang="fr" class="lang-opt px-4 py-2 hover:bg-purple-500 cursor-pointer rounded-b-xl">🇫🇷 Français</div>
+                    </div>
+                </div>
+            </div>
+            <div class="flex gap-4 mb-6">
+                <button id="showLoginBtn" class="auth-tab flex-1 py-2 rounded-full bg-white/20 text-white font-bold transition"><span data-i18n="login">تسجيل الدخول</span></button>
+                <button id="showSignupBtn" class="auth-tab flex-1 py-2 rounded-full text-white transition"><span data-i18n="signup">إنشاء حساب</span></button>
+            </div>
+            <div id="loginForm">
+                <input type="text" id="loginEmail" placeholder="البريد الإلكتروني" class="auth-input mb-3">
+                <input type="password" id="loginPassword" placeholder="كلمة المرور" class="auth-input mb-3">
+                <div class="verify-wrapper">
+                    <input type="checkbox" id="loginVerify">
+                    <label for="loginVerify" data-i18n="verify">تأكيد أنك لست روبوت</label>
+                </div>
+                <button id="doLogin" class="btn-gradient w-full py-2 rounded-full text-white font-bold"><span data-i18n="login_btn">دخول</span></button>
+                <div class="mt-3 text-center"><a id="forgotPass" class="text-yellow-300 text-sm cursor-pointer hover:underline" data-i18n="forgot">نسيت كلمة المرور؟</a></div>
+            </div>
+            <div id="signupForm" style="display:none">
+                <input type="email" id="signupEmail" placeholder="البريد الإلكتروني" class="auth-input mb-3">
+                <input type="password" id="signupPassword" placeholder="كلمة المرور" class="auth-input mb-3">
+                <input type="password" id="signupConfirm" placeholder="تأكيد كلمة المرور" class="auth-input mb-3">
+                <div class="verify-wrapper">
+                    <input type="checkbox" id="signupVerify">
+                    <label for="signupVerify" data-i18n="verify">تأكيد أنك لست روبوت</label>
+                </div>
+                <button id="doSignup" class="btn-gradient-green w-full py-2 rounded-full text-white font-bold"><span data-i18n="signup_btn">تسجيل</span></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- لوحة التحكم الرئيسية -->
+    <div id="dashboardScreen" style="display:none">
+        <div class="glass p-4 md:p-6">
+            <div class="flex justify-between items-center flex-wrap gap-4 mb-6">
+                <div class="flex items-center gap-3">
+                    <img id="avatar" class="w-12 h-12 rounded-full border-2 border-white" src="https://ui-avatars.com/api/?background=8b5cf6&color=fff&bold=true&size=48&name=User">
+                    <div><p class="text-white text-sm" data-i18n="welcome">مرحباً</p><h3 id="userEmail" class="text-white font-bold text-xl"></h3></div>
+                </div>
+                <div class="flex gap-3 flex-wrap">
+                    <button id="contactBtn" class="contact-btn-enhanced bg-blue-600 text-white px-4 py-2 rounded-full flex items-center gap-2 transition transform hover:scale-105"><i class="fas fa-headset animate-pulse"></i> <span data-i18n="contact">تواصل معنا</span></button>
+                    <button id="vipBtn" class="bg-amber-500 hover:bg-amber-600 text-white px-4 py-2 rounded-full flex items-center gap-2 transition transform hover:scale-105"><i class="fas fa-crown"></i> <span data-i18n="vip">VIP اشتراك</span></button>
+                    <button id="changePassBtn" class="bg-indigo-500/80 hover:bg-indigo-600 text-white px-4 py-2 rounded-full transition transform hover:scale-105"><i class="fas fa-key"></i> <span>كلمة المرور</span></button>
+                    <button id="logoutBtn" class="bg-red-500/80 hover:bg-red-600 text-white px-4 py-2 rounded-full transition transform hover:scale-105"><span data-i18n="logout">خروج</span></button>
+                </div>
+            </div>
+            
+            <!-- منطقة الإشعارات -->
+            <div id="notificationsArea" class="mb-6"></div>
+            <!-- شريط تنبيه الاشتراكات المنتهية -->
+            <div id="expiredBanner" class="hidden mb-4 bg-red-500/30 border border-red-400/50 rounded-2xl p-3 flex items-center gap-3">
+                <i class="fas fa-bell text-red-300 text-xl animate-bounce"></i>
+                <span id="expiredBannerText" class="text-white text-sm font-bold"></span>
+            </div>
+            
+            <!-- الإحصائيات -->
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                <div class="stat-card"><i class="fas fa-users text-3xl text-indigo-200"></i><p class="text-2xl font-bold text-white" id="totalCount">0</p><p data-i18n="total_clients">إجمالي العملاء</p></div>
+                <div class="stat-card"><i class="fas fa-hourglass-half text-3xl text-yellow-200"></i><p class="text-2xl font-bold text-white" id="expiringCount">0</p><p data-i18n="expiring_soon">ينتهي قريباً</p></div>
+                <div class="stat-card"><i class="fas fa-coins text-3xl text-green-200"></i><p class="text-2xl font-bold text-white" id="revenue">0.00</p><p data-i18n="revenue">الإيرادات</p></div>
+                <div class="stat-card"><i class="fas fa-globe text-3xl text-blue-200"></i><p class="text-2xl font-bold text-white" id="countriesCount">0</p><p data-i18n="countries">الدول</p></div>
+            </div>
+            <!-- أزرار الإجراءات -->
+            <div class="flex flex-wrap gap-3 mb-6">
+                <button id="addClientBtn" class="bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2 rounded-full transition transform hover:scale-105"><i class="fas fa-plus"></i> <span data-i18n="add_client">إضافة عميل</span></button>
+                <button id="exportCsv" class="bg-green-600/80 hover:bg-green-600 px-4 py-2 rounded-full text-white transition">CSV</button>
+                <button id="exportJson" class="bg-blue-600/80 hover:bg-blue-600 px-4 py-2 rounded-full text-white transition">JSON</button>
+                <button id="exportExcel" class="bg-emerald-500/80 hover:bg-emerald-500 px-4 py-2 rounded-full text-white transition"><i class="fas fa-file-excel"></i> Excel</button>
+                <button id="exportGdrive" class="bg-yellow-500/80 hover:bg-yellow-500 px-4 py-2 rounded-full text-white transition"><i class="fab fa-google-drive"></i> Google Drive</button>
+                <button id="importJson" class="bg-purple-600/80 hover:bg-purple-600 px-4 py-2 rounded-full text-white transition"><span data-i18n="import">استيراد JSON</span></button>
+                <input type="file" id="importFile" accept=".json" class="hidden">
+                <div class="flex gap-2 bg-white/10 rounded-full p-1">
+                    <button data-curr="MAD" class="curr-btn px-3 py-1 rounded-full text-white transition hover:bg-white/20">🇲🇦 درهم</button>
+                    <button data-curr="USD" class="curr-btn px-3 py-1 rounded-full text-white transition hover:bg-white/20">$ USD</button>
+                    <button data-curr="EUR" class="curr-btn px-3 py-1 rounded-full text-white transition hover:bg-white/20">€ EUR</button>
+                </div>
+            </div>
+            <input type="text" id="searchInput" placeholder="بحث بالاسم، البريد، الهاتف..." class="w-full mb-6 bg-white/20 text-white placeholder-white/70 rounded-full px-5 py-3 focus:outline-none focus:bg-white/30 transition">
+            <div class="overflow-x-auto">
+                <table class="client-table w-full text-white">
+                    <thead><tr><th>#</th><th data-i18n="name">الاسم</th><th data-i18n="email">البريد</th><th data-i18n="phone">الهاتف</th><th data-i18n="service">الخدمة</th><th data-i18n="country">الدولة</th><th data-i18n="app_type">نوع التطبيق</th><th>KEY</th><th>MAC</th><th data-i18n="start_date">تاريخ البداية</th><th data-i18n="end_date">تاريخ النهاية</th><th data-i18n="remaining">المتبقي</th><th data-i18n="price">السعر</th><th data-i18n="actions">إجراءات</th></tr></thead>
+                    <tbody id="clientsTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // -------------------- البيانات الأساسية --------------------
+    let currentLang = localStorage.getItem('lang') || 'ar';
+    let currentCurrency = localStorage.getItem('currency') || 'MAD';
+    let users = JSON.parse(localStorage.getItem('brandrim_users')) || [];
+    let loggedInUser = null;
+
+    // أكواد الترقية (يتم تخزين الأكواد التي تم إدخالها للمستخدم)
+    const upgradeCodes = { 5: "1990", 100: "2000", 500: "2010", 1000: "2020" };
+    const thresholds = [5, 100, 500, 1000];
+
+    const currencySymbols = { MAD: 'درهم', USD: '$', EUR: '€' };
+    const exchange = { MAD:1, USD:0.1, EUR:0.092 };
+
+    // الترجمة
+    const trans = {
+        ar: { 
+            login:"تسجيل الدخول", signup:"إنشاء حساب", email:"البريد الإلكتروني", password:"كلمة المرور", 
+            login_btn:"دخول", signup_btn:"تسجيل", verify:"تأكيد أنك لست روبوت", forgot:"نسيت كلمة المرور؟",
+            welcome:"مرحباً", total_clients:"إجمالي العملاء", expiring_soon:"ينتهي قريباً", revenue:"الإيرادات", 
+            countries:"الدول", add_client:"إضافة عميل", import:"استيراد JSON", name:"الاسم", phone:"الهاتف", 
+            service:"الخدمة", country:"الدولة", start_date:"تاريخ البداية", end_date:"تاريخ النهاية", 
+            remaining:"المتبقي", price:"السعر", actions:"إجراءات", contact:"تواصل معنا", vip:"VIP اشتراك", 
+            logout:"خروج", edit:"تعديل", delete:"حذف", share:"مشاركة", copy:"نسخ", confirmDel:"هل أنت متأكد؟", 
+            expired:"منتهي", expiring:"ينتهي قريباً", active:"نشط", daysLeft:"يوم متبقي", save:"حفظ", cancel:"إلغاء", 
+            clientName:"الاسم الكامل", notes:"ملاحظات", duration:"المدة", selectPlan:"اختر الباقة", 
+            subscriptionSent:"تم إرسال طلب الاشتراك عبر واتساب", copied:"تم نسخ المعلومات", monthly:"شهرية", 
+            yearly:"سنوية", lifetime:"مدى الحياة", search:"بحث...", no_clients:"لا يوجد عملاء", app_type:"نوع التطبيق", 
+            key:"KEY", mac:"MAC", next:"التالي", prev:"السابق", edit_client:"تعديل عميل",
+            notification_title:"تنبيهات الاشتراك", expiring_soon_notif:"اشتراك {name} ينتهي بعد {days} أيام", 
+            copy_phone:"نسخ الهاتف", copy_email:"نسخ البريد", client_details:"معلومات العميل",
+            phone_copied:"تم نسخ الهاتف", email_copied:"تم نسخ البريد", upgrade_required:"مطلوب ترقية",
+            enter_code:"أدخل الكود الخاص بالترقية", wrong_code:"الكود غير صحيح", code_submit:"تأكيد"
+        },
+        en: { 
+            login:"Login", signup:"Sign Up", email:"Email", password:"Password", login_btn:"Login", 
+            signup_btn:"Sign Up", verify:"Verify you are not a robot", forgot:"Forgot password?",
+            welcome:"Welcome", total_clients:"Total Clients", expiring_soon:"Expiring soon", revenue:"Revenue", 
+            countries:"Countries", add_client:"Add Client", import:"Import JSON", name:"Name", phone:"Phone", 
+            service:"Service", country:"Country", start_date:"Start Date", end_date:"End Date", 
+            remaining:"Remaining", price:"Price", actions:"Actions", contact:"Contact Us", vip:"VIP Subscription", 
+            logout:"Logout", edit:"Edit", delete:"Delete", share:"Share", copy:"Copy", confirmDel:"Are you sure?", 
+            expired:"Expired", expiring:"Expiring soon", active:"Active", daysLeft:"days left", save:"Save", 
+            cancel:"Cancel", clientName:"Full name", notes:"Notes", duration:"Duration", selectPlan:"Select plan", 
+            subscriptionSent:"Subscription request sent via WhatsApp", copied:"Copied", monthly:"Monthly", 
+            yearly:"Yearly", lifetime:"Lifetime", search:"Search...", no_clients:"No clients", app_type:"App Type", 
+            key:"KEY", mac:"MAC", next:"Next", prev:"Prev", edit_client:"Edit Client",
+            notification_title:"Subscription Alerts", expiring_soon_notif:"{name} subscription expires in {days} days",
+            copy_phone:"Copy Phone", copy_email:"Copy Email", client_details:"Client Details",
+            phone_copied:"Phone copied", email_copied:"Email copied", upgrade_required:"Upgrade Required",
+            enter_code:"Enter upgrade code", wrong_code:"Wrong code", code_submit:"Submit"
+        },
+        fr: { 
+            login:"Connexion", signup:"Inscription", email:"Email", password:"Mot de passe", login_btn:"Se connecter", 
+            signup_btn:"S'inscrire", verify:"Vérifiez que vous n'êtes pas un robot", forgot:"Mot de passe oublié ?",
+            welcome:"Bienvenue", total_clients:"Total clients", expiring_soon:"Expire bientôt", revenue:"Revenu", 
+            countries:"Pays", add_client:"Ajouter client", import:"Importer JSON", name:"Nom", phone:"Téléphone", 
+            service:"Service", country:"Pays", start_date:"Date début", end_date:"Date fin", remaining:"Restant", 
+            price:"Prix", actions:"Actions", contact:"Contactez-nous", vip:"Abonnement VIP", logout:"Déconnexion", 
+            edit:"Modifier", delete:"Supprimer", share:"Partager", copy:"Copier", confirmDel:"Êtes-vous sûr ?", 
+            expired:"Expiré", expiring:"Expire bientôt", active:"Actif", daysLeft:"jours restants", save:"Enregistrer", 
+            cancel:"Annuler", clientName:"Nom complet", notes:"Notes", duration:"Durée", selectPlan:"Choisissez un forfait", 
+            subscriptionSent:"Demande d'abonnement envoyée via WhatsApp", copied:"Copié", monthly:"Mensuel", 
+            yearly:"Annuel", lifetime:"À vie", search:"Rechercher...", no_clients:"Aucun client", app_type:"Type d'app", 
+            key:"KEY", mac:"MAC", next:"Suivant", prev:"Précédent", edit_client:"Modifier client",
+            notification_title:"Alertes d'abonnement", expiring_soon_notif:"L'abonnement de {name} expire dans {days} jours",
+            copy_phone:"Copier téléphone", copy_email:"Copier email", client_details:"Détails du client",
+            phone_copied:"Téléphone copié", email_copied:"Email copié", upgrade_required:"Mise à niveau requise",
+            enter_code:"Entrez le code de mise à niveau", wrong_code:"Code incorrect", code_submit:"Soumettre"
+        }
+    };
+    function t(key) { return trans[currentLang][key] || key; }
+
+    // حفظ المستخدمين
+    function saveUsers() { localStorage.setItem('brandrim_users', JSON.stringify(users)); }
+    function addUser(email, pass) {
+        if (users.find(u => u.email === email)) return false;
+        users.push({ id: Date.now(), email, password: pass, clients: [], profilePic: null, unlockedThresholds: [] });
+        saveUsers();
+        return true;
+    }
+    function authUser(email, pass) { return users.find(u => u.email === email && u.password === pass); }
+    function updateUserClients(clients) { if(loggedInUser) { loggedInUser.clients = clients; saveUsers(); renderDashboard(); renderNotifications(); checkExpiredBanner(); } }
+    function addClientToUser(client) { if(loggedInUser) { loggedInUser.clients.push({ id: Date.now(), ...client }); saveUsers(); renderDashboard(); renderNotifications(); checkExpiredBanner(); } }
+    function updateClient(clientId, newData) { if(loggedInUser) { const idx = loggedInUser.clients.findIndex(c => c.id == clientId); if(idx !== -1) { loggedInUser.clients[idx] = { ...loggedInUser.clients[idx], ...newData }; saveUsers(); renderDashboard(); renderNotifications(); checkExpiredBanner(); } } }
+    function deleteClient(clientId) { if(loggedInUser) { loggedInUser.clients = loggedInUser.clients.filter(c => c.id != clientId); saveUsers(); renderDashboard(); renderNotifications(); checkExpiredBanner(); } }
+
+    // التحقق من حدود العملاء وعرض طلب الكود
+    function checkUpgradeThreshold(currentCount, newCount, callback) {
+        const sortedThresholds = [...thresholds].sort((a, b) => a - b);
+        for (let th of sortedThresholds) {
+            if (currentCount < th && newCount >= th && !loggedInUser.unlockedThresholds?.includes(th)) {
+                showCodeModal(th, (success) => {
+                    if (success) {
+                        if (!loggedInUser.unlockedThresholds) loggedInUser.unlockedThresholds = [];
+                        loggedInUser.unlockedThresholds.push(th);
+                        saveUsers();
+                        callback(true);
+                    } else {
+                        callback(false);
+                    }
+                });
+                return true;
+            }
+        }
+        return false;
+    }
+
+    function showCodeModal(threshold, onSuccess) {
+        const expectedCode = upgradeCodes[threshold];
+        const modal = document.createElement('div');
+        modal.className = 'modal-glass';
+        modal.innerHTML = `
+            <div class="modal-content text-center">
+                <i class="fas fa-lock text-amber-400 text-4xl mb-2"></i>
+                <h3 class="text-xl font-bold">${t('upgrade_required')}</h3>
+                <p class="text-sm text-gray-300 mt-2">${t('enter_code')} (${threshold})</p>
+                <input type="text" id="upgradeCode" class="code-input text-center text-2xl tracking-widest" maxlength="4" placeholder="****">
+                <div id="codeError" class="text-red-400 text-sm mt-1 hidden">${t('wrong_code')}</div>
+                <div class="flex gap-3 mt-4">
+                    <button id="submitCode" class="flex-1 bg-indigo-600 py-2 rounded-full hover:bg-indigo-700 transition">${t('code_submit')}</button>
+                    <button id="cancelCode" class="flex-1 bg-gray-600 py-2 rounded-full hover:bg-gray-700 transition">${t('cancel')}</button>
+                </div>
+            </div>
+        `;
+        document.body.appendChild(modal);
+        const input = modal.querySelector('#upgradeCode');
+        const errorDiv = modal.querySelector('#codeError');
+        const submitBtn = modal.querySelector('#submitCode');
+        const cancelBtn = modal.querySelector('#cancelCode');
+        const checkCode = () => {
+            if (input.value.trim() === expectedCode) {
+                modal.remove();
+                onSuccess(true);
+            } else {
+                errorDiv.classList.remove('hidden');
+                input.value = '';
+                input.focus();
+            }
+        };
+        submitBtn.onclick = checkCode;
+        cancelBtn.onclick = () => { modal.remove(); onSuccess(false); };
+        input.onkeypress = (e) => { if (e.key === 'Enter') checkCode(); };
+        input.focus();
+    }
+
+    // حساب المدة
+    function addDuration(start, duration) {
+        let d = new Date(start);
+        if(duration === '24h') d.setDate(d.getDate()+1);
+        else if(duration === '1m') d.setMonth(d.getMonth()+1);
+        else if(duration === '3m') d.setMonth(d.getMonth()+3);
+        else if(duration === '6m') d.setMonth(d.getMonth()+6);
+        else if(duration === '12m') d.setMonth(d.getMonth()+12);
+        return d.toISOString().split('T')[0];
+    }
+    function daysRemaining(end) { let diff = new Date(end) - new Date(); return Math.ceil(diff / (1000*60*60*24)); }
+
+    // عرض الإشعارات
+    function renderNotifications() {
+        if(!loggedInUser) return;
+        const clients = loggedInUser.clients || [];
+        const expiring = clients.filter(c => {
+            const days = daysRemaining(c.endDate);
+            return days !== null && days >= 0 && days <= 7;
+        });
+        const container = document.getElementById('notificationsArea');
+        if(!container) return;
+        container.innerHTML = '';
+        if(expiring.length === 0) return;
+        let header = document.createElement('div');
+        header.className = 'mb-2 flex items-center gap-2';
+        header.innerHTML = `<i class="fas fa-bell text-amber-300 animate-pulse"></i><span class="text-white font-bold text-sm">${t('notification_title')}</span>`;
+        container.appendChild(header);
+        expiring.forEach(client => {
+            const days = daysRemaining(client.endDate);
+            const message = t('expiring_soon_notif').replace('{name}', escapeHtml(client.name)).replace('{days}', days);
+            const notifDiv = document.createElement('div');
+            notifDiv.className = 'notification-item';
+            notifDiv.innerHTML = `
+                <div class="flex justify-between items-center flex-wrap gap-2">
+                    <div class="flex items-center gap-2"><i class="fas fa-exclamation-triangle text-amber-400"></i><span class="text-white text-sm">${message}</span></div>
+                    <div class="flex gap-2">
+                        <button class="copy-notif-btn notif-phone"><i class="fas fa-phone-alt"></i> ${t('copy_phone')}</button>
+                        <button class="copy-notif-btn notif-email"><i class="fas fa-envelope"></i> ${t('copy_email')}</button>
+                    </div>
+                </div>`;
+            notifDiv.addEventListener('click', () => showClientDetails(client.id));
+            notifDiv.querySelector('.notif-phone').addEventListener('click', (e) => { e.stopPropagation(); copyPhone(client.phone); });
+            notifDiv.querySelector('.notif-email').addEventListener('click', (e) => { e.stopPropagation(); copyEmail(client.email); });
+            container.appendChild(notifDiv);
+        });
+    }
+
+    window.showClientDetails = (clientId) => {
+        const client = loggedInUser.clients.find(c => c.id == clientId);
+        if(!client) return;
+        const modal = document.createElement('div'); modal.className = 'modal-glass';
+        modal.innerHTML = `<div class="modal-content text-center"><i class="fas fa-user-circle text-4xl text-purple-400 mb-2"></i><h3 class="text-xl font-bold mb-3">${t('client_details')}</h3><div class="bg-white/10 rounded-lg p-3 mb-2 text-right"><p><strong>${t('name')}:</strong> ${escapeHtml(client.name)}</p><p><strong>${t('email')}:</strong> ${escapeHtml(client.email||'-')}</p><p><strong>${t('phone')}:</strong> ${escapeHtml(client.phone||'-')}</p><p><strong>${t('service')}:</strong> ${escapeHtml(client.serviceType||'-')}</p><p><strong>${t('country')}:</strong> ${escapeHtml(client.country||'-')}</p><p><strong>${t('app_type')}:</strong> ${escapeHtml(client.appType||'-')}</p><p><strong>KEY:</strong> ${escapeHtml(client.key||'-')}</p><p><strong>MAC:</strong> ${escapeHtml(client.mac||'-')}</p><p><strong>${t('start_date')}:</strong> ${escapeHtml(client.startDate)}</p><p><strong>${t('end_date')}:</strong> ${escapeHtml(client.endDate)}</p><p><strong>${t('price')}:</strong> ${escapeHtml(String(client.price))} MAD</p></div><div class="flex gap-3 mt-3"><button id="detailPhone" class="flex-1 bg-blue-600 py-2 rounded-full hover:bg-blue-700 transition"><i class="fas fa-phone-alt"></i> ${t('copy_phone')}</button><button id="detailEmail" class="flex-1 bg-green-600 py-2 rounded-full hover:bg-green-700 transition"><i class="fas fa-envelope"></i> ${t('copy_email')}</button></div><button onclick="this.closest('.modal-glass').remove()" class="mt-4 bg-gray-600 px-4 py-2 rounded-full hover:bg-gray-700 transition">${t('cancel')}</button></div>`;
+        document.body.appendChild(modal);
+        modal.querySelector('#detailPhone').onclick = () => copyPhone(client.phone);
+        modal.querySelector('#detailEmail').onclick = () => copyEmail(client.email);
+    };
+
+    window.copyPhone = (phone) => { if(phone) { copyToClipboard(phone, t('phone_copied')); } else showToast('No phone'); };
+    window.copyEmail = (email) => { if(email) { copyToClipboard(email, t('email_copied')); } else showToast('No email'); };
+
+    // عرض البيانات
+    function renderDashboard() {
+        if(!loggedInUser) return;
+        document.getElementById('userEmail').innerText = loggedInUser.email;
+        const clients = loggedInUser.clients || [];
+        document.getElementById('totalCount').innerText = clients.length;
+        const expiringCount = clients.filter(c => { let d = daysRemaining(c.endDate); return d>=0 && d<=7; }).length;
+        document.getElementById('expiringCount').innerText = expiringCount;
+        let totalMAD = clients.reduce((s,c) => s + (parseFloat(c.price)||0), 0);
+        let totalConv = totalMAD * exchange[currentCurrency];
+        document.getElementById('revenue').innerText = totalConv.toFixed(2);
+        let countries = new Set(clients.map(c=>c.country).filter(c=>c));
+        document.getElementById('countriesCount').innerText = countries.size;
+
+        const search = document.getElementById('searchInput').value.toLowerCase();
+        let filtered = clients.filter(c => c.name.toLowerCase().includes(search) || (c.email && c.email.toLowerCase().includes(search)) || (c.phone && c.phone.includes(search)));
+        let html = '';
+        filtered.forEach((c, idx) => {
+            let days = daysRemaining(c.endDate);
+            let statusClass = days<0 ? 'badge-expired' : (days<=7 ? 'badge-expiring' : 'badge-active');
+            let priceFormatted = (c.price * exchange[currentCurrency]).toFixed(2) + ' ' + currencySymbols[currentCurrency];
+            html += `<tr class="animate-slide-up"><td class="p-1">${idx+1}</td><td class="p-1">${escapeHtml(c.name)}</td><td class="p-1">${escapeHtml(c.email || '-')}</td><td class="p-1">${escapeHtml(c.phone || '-')}</td><td class="p-1">${escapeHtml(c.serviceType || '-')}</td><td class="p-1">${escapeHtml(c.country || '-')}</td><td class="p-1">${escapeHtml(c.appType || '-')}</td><td class="p-1 font-mono text-xs">${escapeHtml(c.key || '-')}</td><td class="p-1 font-mono text-xs">${escapeHtml(c.mac || '-')}</td><td class="p-1">${c.startDate}</td><td class="p-1">${c.endDate}</td><td class="p-1"><span class="${statusClass}">${days>=0 ? days+' '+t('daysLeft') : t('expired')}</span></td><td class="p-1">${priceFormatted}</td><td class="p-1 whitespace-nowrap"><button onclick="editClient('${c.id}')" class="text-blue-300 mx-1 hover:text-blue-100 transition"><i class="fas fa-edit"></i></button><button onclick="deleteClientById('${c.id}')" class="text-red-300 mx-1 hover:text-red-100 transition"><i class="fas fa-trash"></i></button><button onclick="shareClient('${c.id}')" class="text-green-300 mx-1 hover:text-green-100 transition"><i class="fas fa-share-alt"></i></button><button onclick="copyClientInfo('${c.id}')" class="copy-btn text-white mx-1"><i class="fas fa-copy"></i> ${t('copy')}</button></td></tr>`;
+        });
+        document.getElementById('clientsTable').innerHTML = html || `<tr><td colspan="14" class="text-center p-4">${t('no_clients')}</td></tr>`;
+        updateUILanguage();
+    }
+
+    function escapeHtml(str) { if(!str) return ''; return String(str).replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+    function copyToClipboard(text, successMsg) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => {
+            let ta = document.createElement('textarea'); ta.value = text;
+            ta.style.position = 'fixed'; ta.style.opacity = '0';
+            document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+            showToast(successMsg);
+        });
+    }
+    window.copyClientInfo = (id) => {
+        let client = loggedInUser.clients.find(c => c.id == id);
+        if(!client) return;
+        let info = `${t('name')}: ${client.name}\n${t('email')}: ${client.email}\n${t('phone')}: ${client.phone}\n${t('service')}: ${client.serviceType}\n${t('country')}: ${client.country}\n${t('app_type')}: ${client.appType || ''}\nKEY: ${client.key || ''}\nMAC: ${client.mac || ''}\n${t('start_date')}: ${client.startDate}\n${t('end_date')}: ${client.endDate}\n${t('price')}: ${client.price} MAD\n${t('notes')}: ${client.notes || ''}`;
+        copyToClipboard(info, t('copied'));
+    };
+    window.editClient = (id) => { let client = loggedInUser.clients.find(c => c.id == id); if(client) openWizard(client); };
+    window.deleteClientById = (id) => { if(confirm(t('confirmDel'))) deleteClient(id); };
+    window.shareClient = (id) => {
+        let c = loggedInUser.clients.find(c=>c.id==id);
+        if(c) { let info = `${t('name')}: ${c.name}\n${t('email')}: ${c.email}\n${t('phone')}: ${c.phone}\n${t('service')}: ${c.serviceType}\n${t('country')}: ${c.country}\n${t('price')}: ${c.price} MAD`;
+        copyToClipboard(info, t('copied')); }
+    };
+    function showToast(msg) {
+        let toast = document.createElement('div'); toast.className = 'toast'; toast.innerText = msg;
+        document.body.appendChild(toast); setTimeout(() => toast.remove(), 2000);
+    }
+
+    // -------------------- ويزارد إضافة عميل مع التحقق من الكود --------------------
+    let wizardSteps = [
+        { id: 'name', label: 'clientName', type: 'text', key: 'name' },
+        { id: 'email', label: 'email', type: 'email', key: 'email' },
+        { id: 'phone', label: 'phone', type: 'tel', key: 'phone' },
+        { id: 'serviceType', label: 'service', type: 'text', key: 'serviceType' },
+        { id: 'country', label: 'country', type: 'text', key: 'country' },
+        { id: 'appType', label: 'app_type', type: 'text', key: 'appType' },
+        { id: 'key', label: 'key', type: 'text', key: 'key' },
+        { id: 'mac', label: 'mac', type: 'text', key: 'mac' },
+        { id: 'startDate', label: 'start_date', type: 'date', key: 'startDate' },
+        { id: 'duration', label: 'duration', type: 'select', options: [{value:'24h',label:'24h'},{value:'1m',label:'1 month'},{value:'3m',label:'3 months'},{value:'6m',label:'6 months'},{value:'12m',label:'12 months'}], key: 'duration' },
+        { id: 'price', label: 'price', type: 'number', step: '0.01', key: 'price' },
+        { id: 'notes', label: 'notes', type: 'textarea', key: 'notes' }
+    ];
+    let currentStep = 0, wizardData = {}, editingClientId = null;
+    function openWizard(clientData = null) {
+        if(clientData) {
+            editingClientId = clientData.id;
+            wizardData = { name: clientData.name||'', email: clientData.email||'', phone: clientData.phone||'', serviceType: clientData.serviceType||'', country: clientData.country||'', appType: clientData.appType||'', key: clientData.key||'', mac: clientData.mac||'', startDate: clientData.startDate||new Date().toISOString().split('T')[0], duration: clientData.duration||'1m', price: clientData.price||'', notes: clientData.notes||'' };
+        } else { editingClientId = null; wizardData = { startDate: new Date().toISOString().split('T')[0], duration: '1m' }; }
+        currentStep = 0;
+        renderWizardModal();
+    }
+    function renderWizardModal() {
+        let existing = document.getElementById('wizardModal'); if(existing) existing.remove();
+        let modal = document.createElement('div'); modal.id = 'wizardModal'; modal.className = 'modal-glass';
+        modal.innerHTML = `<div class="modal-content" style="max-width:500px"><div class="flex justify-between items-center mb-4"><h3 class="text-xl font-bold">${editingClientId ? t('edit_client') : t('add_client')}</h3><button id="closeWizard" class="text-white text-2xl hover:text-red-400 transition">&times;</button></div><div class="step-progress" id="stepProgress"></div><div id="stepField" class="wizard-step"></div><div class="wizard-nav" id="wizardNav"></div></div>`;
+        document.body.appendChild(modal);
+        updateWizardStep();
+        document.getElementById('closeWizard').onclick = () => modal.remove();
+        modal.onclick = (e) => { if(e.target === modal) modal.remove(); };
+    }
+    function updateWizardStep() {
+        const progressDiv = document.getElementById('stepProgress');
+        const fieldDiv = document.getElementById('stepField');
+        const navDiv = document.getElementById('wizardNav');
+        progressDiv.innerHTML = wizardSteps.map((_, idx) => `<div class="step-dot ${idx < currentStep ? 'completed' : (idx === currentStep ? 'active' : '')}"></div>`).join('');
+        const step = wizardSteps[currentStep];
+        let inputHtml = '';
+        const label = t(step.label);
+        if(step.type === 'select') {
+            inputHtml = `<select id="wizard-${step.id}" class="wizard-field">${step.options.map(opt => `<option value="${opt.value}" ${wizardData[step.key] === opt.value ? 'selected' : ''}>${opt.label}</option>`).join('')}</select>`;
+        } else if(step.type === 'textarea') {
+            inputHtml = `<textarea id="wizard-${step.id}" rows="2" class="wizard-field">${wizardData[step.key] || ''}</textarea>`;
+        } else {
+            inputHtml = `<input type="${step.type}" id="wizard-${step.id}" value="${wizardData[step.key] || ''}" class="wizard-field">`;
+        }
+        fieldDiv.style.animation = 'none'; fieldDiv.offsetHeight; fieldDiv.style.animation = 'slideRight 0.3s ease-out';
+        fieldDiv.innerHTML = `<div><div class="wizard-label">${label}</div>${inputHtml}</div>`;
+        let navHtml = '';
+        if(currentStep > 0) navHtml += `<button id="wizardPrev" class="wizard-btn prev"><i class="fas fa-arrow-right ml-1"></i> ${t('prev')}</button>`;
+        if(currentStep < wizardSteps.length - 1) navHtml += `<button id="wizardNext" class="wizard-btn next">${t('next')} <i class="fas fa-arrow-left mr-1"></i></button>`;
+        else navHtml += `<button id="wizardFinish" class="wizard-btn finish"><i class="fas fa-save ml-1"></i> ${t('save')}</button>`;
+        navDiv.innerHTML = navHtml;
+        document.getElementById('wizardPrev')?.addEventListener('click', () => { saveCurrentStep(); if(currentStep > 0) { currentStep--; updateWizardStep(); } });
+        document.getElementById('wizardNext')?.addEventListener('click', () => { saveCurrentStep(); if(currentStep < wizardSteps.length - 1) { currentStep++; updateWizardStep(); } });
+        document.getElementById('wizardFinish')?.addEventListener('click', () => { saveCurrentStep(); finishWizard(); });
+    }
+    function saveCurrentStep() { const step = wizardSteps[currentStep]; const input = document.getElementById(`wizard-${step.id}`); if(input) wizardData[step.key] = input.value; }
+    function finishWizard() {
+        if(!wizardData.name || wizardData.name.trim() === '') { alert(t('clientName') + ' ' + (currentLang==='ar'?'مطلوب':'required')); return; }
+        if(!wizardData.startDate) { alert(t('start_date') + ' ' + (currentLang==='ar'?'مطلوب':'required')); return; }
+        const endDate = addDuration(wizardData.startDate, wizardData.duration);
+        if(!endDate) { alert("Invalid date"); return; }
+        const clientData = { name: wizardData.name, email: wizardData.email||'', phone: wizardData.phone||'', serviceType: wizardData.serviceType||'', country: wizardData.country||'', appType: wizardData.appType||'', key: wizardData.key||'', mac: wizardData.mac||'', startDate: wizardData.startDate, endDate: endDate, price: parseFloat(wizardData.price)||0, notes: wizardData.notes||'' };
+        if(editingClientId) {
+            updateClient(editingClientId, clientData);
+            showToast(t('save'));
+            document.getElementById('wizardModal')?.remove();
+        } else {
+            const currentCount = loggedInUser.clients.length;
+            const newCount = currentCount + 1;
+            const needUpgrade = checkUpgradeThreshold(currentCount, newCount, (success) => {
+                if (success) {
+                    addClientToUser(clientData);
+                    showToast(t('save'));
+                    document.getElementById('wizardModal')?.remove();
+                } else {
+                    showToast(t('upgrade_cancelled') || 'Upgrade cancelled');
+                }
+            });
+            if (!needUpgrade) {
+                addClientToUser(clientData);
+                showToast(t('save'));
+                document.getElementById('wizardModal')?.remove();
+            }
+        }
+    }
+    document.getElementById('addClientBtn')?.addEventListener('click', () => openWizard());
+
+    // تصدير/استيراد
+    document.getElementById('exportCsv')?.addEventListener('click', () => {
+        let clients = loggedInUser.clients;
+        let headers = ["الاسم","البريد","الهاتف","الخدمة","الدولة","نوع التطبيق","KEY","MAC","تاريخ البداية","تاريخ النهاية","السعر","الملاحظات"];
+        let rows = clients.map(c => [c.name, c.email, c.phone, c.serviceType, c.country, c.appType, c.key, c.mac, c.startDate, c.endDate, c.price, c.notes]);
+        let csv = [headers, ...rows].map(row => row.map(cell => `"${cell}"`).join(',')).join('\n');
+        let blob = new Blob(["\uFEFF" + csv], {type: 'text/csv;charset=utf-8;'}); let link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'clients.csv'; link.click();
+    });
+    document.getElementById('exportJson')?.addEventListener('click', () => {
+        let data = JSON.stringify(loggedInUser.clients, null, 2);
+        let blob = new Blob([data], {type: 'application/json'}); let link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'clients.json'; link.click();
+    });
+    document.getElementById('importJson')?.addEventListener('click', () => document.getElementById('importFile').click());
+    document.getElementById('importFile')?.addEventListener('change', (e) => {
+        let file = e.target.files[0]; if(!file) return;
+        let reader = new FileReader();
+        reader.onload = ev => {
+            try { let imported = JSON.parse(ev.target.result); if(Array.isArray(imported)) { loggedInUser.clients = imported; saveUsers(); renderDashboard(); renderNotifications(); showToast(t('save')); } else showToast("Invalid JSON"); }
+            catch(err) { showToast("Error"); }
+        };
+        reader.readAsText(file);
+    });
+
+    // العملة والبحث
+    document.querySelectorAll('.curr-btn').forEach(btn => {
+        btn.addEventListener('click', () => { currentCurrency = btn.getAttribute('data-curr'); localStorage.setItem('currency', currentCurrency); renderDashboard(); });
+    });
+    document.getElementById('searchInput')?.addEventListener('input', () => renderDashboard());
+
+    // تواصل معنا (محسن بالأنيميشن)
+    document.getElementById('contactBtn')?.addEventListener('click', () => {
+        let modal = document.createElement('div'); modal.className = 'modal-glass';
+        modal.innerHTML = `<div class="modal-content text-center"><i class="fas fa-headset text-4xl text-amber-400 mb-3 animate-bounce"></i><h2 class="text-xl font-bold">${t('contact')}</h2><div class="my-3 contact-link hover:bg-white/10 rounded-lg p-2 transition"><i class="fas fa-globe ml-2"></i> <a href="https://www.brandrim.com" target="_blank" class="hover:underline">www.brandrim.com</a></div><div class="my-3 contact-link hover:bg-white/10 rounded-lg p-2 transition"><i class="fas fa-envelope ml-2"></i> <a href="mailto:brandrim.com@gmail.com" class="hover:underline">brandrim.com@gmail.com</a></div><div class="my-3 contact-link hover:bg-white/10 rounded-lg p-2 transition"><i class="fas fa-phone ml-2"></i> <a href="tel:0698490007" class="hover:underline">0698490007</a></div><div class="my-3 contact-link hover:bg-white/10 rounded-lg p-2 transition"><i class="fab fa-whatsapp ml-2 text-green-400"></i> <a href="https://wa.me/212698490007" target="_blank" class="hover:underline">WhatsApp</a></div><button id="closeContactModal" class="bg-purple-600 px-4 py-2 rounded-full mt-4 hover:bg-purple-700 transition">${t('cancel')}</button></div>`;
+        document.body.appendChild(modal);
+        document.getElementById('closeContactModal').onclick = () => modal.remove();
+    });
+
+    // اشتراك VIP
+    document.getElementById('vipBtn')?.addEventListener('click', () => {
+        let modal = document.createElement('div'); modal.className = 'modal-glass';
+        modal.innerHTML = `<div class="modal-content"><h2 class="text-xl font-bold text-center mb-4"><i class="fas fa-crown text-amber-400"></i> ${t('vip')}</h2>
+            <div class="grid grid-cols-3 gap-3 mb-4">
+                <div data-plan="monthly" data-price="1" class="vip-plan p-3 text-center"><i class="fas fa-calendar-alt text-2xl"></i><p class="font-bold">${t('monthly')}</p><p>$1</p></div>
+                <div data-plan="yearly" data-price="5" class="vip-plan p-3 text-center"><i class="fas fa-calendar-check text-2xl"></i><p class="font-bold">${t('yearly')}</p><p>$5</p></div>
+                <div data-plan="lifetime" data-price="30" class="vip-plan p-3 text-center"><i class="fas fa-infinity text-2xl"></i><p class="font-bold">${t('lifetime')}</p><p>$30</p></div>
+            </div>
+            <button id="vipWhatsapp" class="bg-green-500 w-full py-2 rounded-full font-bold hover:bg-green-600 transition">${t('contact')} عبر واتساب</button>
+            <button id="closeVip" class="mt-3 text-gray-300 w-full hover:text-white transition">${t('cancel')}</button></div>`;
+        document.body.appendChild(modal);
+        let selected = 'monthly', price = 1;
+        document.querySelectorAll('.vip-plan').forEach(plan => {
+            plan.addEventListener('click', () => {
+                document.querySelectorAll('.vip-plan').forEach(p => p.classList.remove('selected'));
+                plan.classList.add('selected');
+                selected = plan.getAttribute('data-plan');
+                price = plan.getAttribute('data-price');
+                plan.style.animation = 'none'; plan.offsetHeight; plan.style.animation = 'glowPulse 0.5s ease-out';
+            });
+        });
+        document.querySelector('.vip-plan').classList.add('selected');
+        document.getElementById('vipWhatsapp').onclick = () => {
+            let user = loggedInUser;
+            let msg = `مرحباً، أرغب في الاشتراك في الباقة ${selected} ($${price}).\nالاسم: ${user?.email || 'زائر'}\nالبريد: ${user?.email || ''}\nيرجى التواصل لإتمام الدفع.`;
+            window.open(`https://wa.me/212698490007?text=${encodeURIComponent(msg)}`, '_blank');
+            modal.remove();
+            showToast(t('subscriptionSent'));
+        };
+        document.getElementById('closeVip').onclick = () => modal.remove();
+    });
+
+    // تحديث واجهة المستخدم باللغة الجديدة
+    function updateUILanguage() {
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            const key = el.getAttribute('data-i18n');
+            if(key) el.innerText = t(key);
+        });
+        document.getElementById('searchInput')?.setAttribute('placeholder', t('search'));
+        document.querySelectorAll('.verify-wrapper label').forEach(label => {
+            if(label.htmlFor === 'loginVerify' || label.htmlFor === 'signupVerify') label.innerText = t('verify');
+        });
+        if(loggedInUser) renderNotifications();
+    }
+
+    // اللغة
+    function applyLanguage() {
+        document.documentElement.dir = currentLang === 'ar' ? 'rtl' : 'ltr';
+        document.getElementById('langFlag').innerText = currentLang === 'ar' ? '🇲🇦' : (currentLang === 'en' ? '🇬🇧' : '🇫🇷');
+        document.getElementById('langName').innerText = currentLang === 'ar' ? 'العربية' : (currentLang === 'en' ? 'English' : 'Français');
+        updateUILanguage();
+        if(loggedInUser) { renderDashboard(); renderNotifications(); }
+    }
+    document.getElementById('langBtn')?.addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('langMenu').classList.toggle('hidden'); });
+    document.querySelectorAll('.lang-opt').forEach(opt => {
+        opt.addEventListener('click', (e) => { e.stopPropagation(); currentLang = opt.getAttribute('data-lang'); localStorage.setItem('lang', currentLang); applyLanguage(); document.getElementById('langMenu').classList.add('hidden'); });
+    });
+    document.addEventListener('click', (e) => { if(!e.target.closest('#langBtn') && !e.target.closest('#langMenu')) document.getElementById('langMenu')?.classList.add('hidden'); });
+
+    // المصادقة
+    document.getElementById('showLoginBtn')?.addEventListener('click', () => { document.getElementById('loginForm').style.display = 'block'; document.getElementById('signupForm').style.display = 'none'; document.getElementById('showLoginBtn').classList.add('active'); document.getElementById('showSignupBtn').classList.remove('active'); });
+    document.getElementById('showSignupBtn')?.addEventListener('click', () => { document.getElementById('loginForm').style.display = 'none'; document.getElementById('signupForm').style.display = 'block'; document.getElementById('showSignupBtn').classList.add('active'); document.getElementById('showLoginBtn').classList.remove('active'); });
+    document.getElementById('doLogin')?.addEventListener('click', () => {
+        let email = document.getElementById('loginEmail').value.trim();
+        let pass = document.getElementById('loginPassword').value;
+        let verify = document.getElementById('loginVerify').checked;
+        if(!verify) { alert(t('verify')); return; }
+        let user = authUser(email, pass);
+        if(user) { loggedInUser = user; document.getElementById('authScreen').style.display = 'none'; document.getElementById('dashboardScreen').style.display = 'block';
+            let avatarName = encodeURIComponent(user.email.split('@')[0]);
+            document.getElementById('avatar').src = `https://ui-avatars.com/api/?background=8b5cf6&color=fff&bold=true&size=48&name=${avatarName}`;
+            renderDashboard(); renderNotifications(); applyLanguage();
+            setTimeout(() => { checkExpiredBanner(); checkDailyNotification(); }, 600);
+        }
+        else alert("بيانات غير صحيحة");
+    });
+    document.getElementById('doSignup')?.addEventListener('click', () => {
+        let email = document.getElementById('signupEmail').value.trim();
+        let pass = document.getElementById('signupPassword').value;
+        let confirm = document.getElementById('signupConfirm').value;
+        let verify = document.getElementById('signupVerify').checked;
+        if(!verify) { alert(t('verify')); return; }
+        if(pass !== confirm) { alert("كلمة المرور غير متطابقة"); return; }
+        if(addUser(email, pass)) { alert("تم إنشاء الحساب، يمكنك تسجيل الدخول"); document.getElementById('showLoginBtn').click(); }
+        else alert("البريد موجود مسبقاً");
+    });
+    document.getElementById('forgotPass')?.addEventListener('click', () => {
+        let email = prompt("أدخل بريدك الإلكتروني لإعادة تعيين كلمة المرور");
+        if(email) {
+            let user = users.find(u => u.email === email.trim());
+            if(user) {
+                let newPass = prompt("أدخل كلمة المرور الجديدة:");
+                if(newPass && newPass.trim().length >= 4) {
+                    user.password = newPass.trim();
+                    saveUsers();
+                    alert("✅ تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.");
+                } else if(newPass !== null) {
+                    alert("⚠️ كلمة المرور يجب أن تكون 4 أحرف على الأقل.");
+                }
+            } else {
+                alert("⚠️ البريد الإلكتروني غير مسجل في النظام.");
+            }
+        }
+    });
+    document.getElementById('logoutBtn')?.addEventListener('click', () => { loggedInUser = null; document.getElementById('authScreen').style.display = 'flex'; document.getElementById('dashboardScreen').style.display = 'none'; });
+
+    // ==================== تغيير كلمة المرور ====================
+    document.getElementById('changePassBtn')?.addEventListener('click', () => {
+        let modal = document.createElement('div'); modal.className = 'modal-glass';
+        modal.innerHTML = `
+            <div class="modal-content text-center">
+                <i class="fas fa-key text-indigo-400 text-4xl mb-3"></i>
+                <h3 class="text-xl font-bold mb-4">تغيير كلمة المرور</h3>
+                <input type="password" id="oldPass" placeholder="كلمة المرور الحالية" class="wizard-field mb-3">
+                <input type="password" id="newPass" placeholder="كلمة المرور الجديدة" class="wizard-field mb-3">
+                <input type="password" id="confirmPass" placeholder="تأكيد كلمة المرور الجديدة" class="wizard-field mb-3">
+                <div id="passError" class="text-red-400 text-sm mb-3 hidden"></div>
+                <div class="flex gap-3">
+                    <button id="doChangePass" class="flex-1 bg-indigo-600 py-2 rounded-full hover:bg-indigo-700 transition font-bold">تغيير</button>
+                    <button id="cancelChangePass" class="flex-1 bg-gray-600 py-2 rounded-full hover:bg-gray-700 transition">${t('cancel')}</button>
+                </div>
+            </div>`;
+        document.body.appendChild(modal);
+        document.getElementById('cancelChangePass').onclick = () => modal.remove();
+        document.getElementById('doChangePass').onclick = () => {
+            let oldP = document.getElementById('oldPass').value;
+            let newP = document.getElementById('newPass').value;
+            let confP = document.getElementById('confirmPass').value;
+            let errDiv = document.getElementById('passError');
+            errDiv.classList.add('hidden');
+            if (!oldP || oldP !== loggedInUser.password) { errDiv.innerText = '❌ كلمة المرور الحالية غير صحيحة'; errDiv.classList.remove('hidden'); return; }
+            if (newP.length < 4) { errDiv.innerText = '⚠️ كلمة المرور الجديدة يجب أن تكون 4 أحرف على الأقل'; errDiv.classList.remove('hidden'); return; }
+            if (newP !== confP) { errDiv.innerText = '❌ كلمة المرور غير متطابقة'; errDiv.classList.remove('hidden'); return; }
+            loggedInUser.password = newP;
+            saveUsers();
+            modal.remove();
+            showToast('✅ تم تغيير كلمة المرور بنجاح');
+        };
+    });
+
+    // ==================== تصدير Excel ====================
+    document.getElementById('exportExcel')?.addEventListener('click', () => {
+        if (!loggedInUser || !loggedInUser.clients.length) { showToast('لا يوجد عملاء للتصدير'); return; }
+        const clients = loggedInUser.clients;
+        const wsData = [
+            ["الاسم","البريد","الهاتف","الخدمة","الدولة","نوع التطبيق","KEY","MAC","تاريخ البداية","تاريخ النهاية","السعر","الملاحظات"],
+            ...clients.map(c => [c.name||'', c.email||'', c.phone||'', c.serviceType||'', c.country||'', c.appType||'', c.key||'', c.mac||'', c.startDate||'', c.endDate||'', c.price||0, c.notes||''])
+        ];
+        const wb = XLSX.utils.book_new();
+        const ws = XLSX.utils.aoa_to_sheet(wsData);
+        // تنسيق عرض الأعمدة
+        ws['!cols'] = [16,22,14,14,10,12,18,18,12,12,8,20].map(w=>({wch:w}));
+        XLSX.utils.book_append_sheet(wb, ws, 'العملاء');
+        XLSX.writeFile(wb, `brandrim_clients_${new Date().toISOString().slice(0,10)}.xlsx`);
+        showToast('✅ تم تصدير ملف Excel');
+    });
+
+    // ==================== تصدير Google Drive (CSV مباشر للفتح في Sheets) ====================
+    document.getElementById('exportGdrive')?.addEventListener('click', () => {
+        if (!loggedInUser || !loggedInUser.clients.length) { showToast('لا يوجد عملاء للتصدير'); return; }
+        const clients = loggedInUser.clients;
+        const headers = ["الاسم","البريد","الهاتف","الخدمة","الدولة","نوع التطبيق","KEY","MAC","تاريخ البداية","تاريخ النهاية","السعر","الملاحظات"];
+        const rows = clients.map(c => [c.name,c.email,c.phone,c.serviceType,c.country,c.appType,c.key,c.mac,c.startDate,c.endDate,c.price,c.notes]);
+        const csv = [headers, ...rows].map(r => r.map(cell => `"${String(cell||'').replace(/"/g,'""')}"`).join(',')).join('\n');
+        const blob = new Blob(["\uFEFF" + csv], {type:'text/csv;charset=utf-8;'});
+        const url = URL.createObjectURL(blob);
+        // فتح Google Sheets مع رابط الاستيراد
+        const a = document.createElement('a'); a.href = url; a.download = `brandrim_clients_${new Date().toISOString().slice(0,10)}.csv`; a.click();
+        setTimeout(() => {
+            showToast('✅ تم تحميل الملف — افتح Google Drive وارفعه');
+            let modal = document.createElement('div'); modal.className = 'modal-glass';
+            modal.innerHTML = `<div class="modal-content text-center">
+                <i class="fab fa-google-drive text-4xl text-yellow-400 mb-3"></i>
+                <h3 class="text-xl font-bold mb-2">رفع إلى Google Drive</h3>
+                <p class="text-sm text-gray-300 mb-4">تم تحميل الملف CSV على جهازك.<br>الآن يمكنك رفعه مباشرة إلى Google Drive.</p>
+                <a href="https://drive.google.com" target="_blank" class="block bg-yellow-500 hover:bg-yellow-600 py-2 px-6 rounded-full font-bold mb-3 transition">🔗 فتح Google Drive</a>
+                <a href="https://docs.google.com/spreadsheets/u/0/" target="_blank" class="block bg-green-600 hover:bg-green-700 py-2 px-6 rounded-full font-bold mb-3 transition">📊 Google Sheets</a>
+                <button onclick="this.closest('.modal-glass').remove()" class="bg-gray-600 px-6 py-2 rounded-full hover:bg-gray-700 transition">${t('cancel')}</button>
+            </div>`;
+            document.body.appendChild(modal);
+        }, 500);
+    });
+
+    // ==================== جرس التنبيهات الصوتي ====================
+    function playBellSound() {
+        try {
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            [0, 0.15, 0.3].forEach((delay, i) => {
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+                osc.connect(gain); gain.connect(ctx.destination);
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(880 - i*110, ctx.currentTime + delay);
+                gain.gain.setValueAtTime(0.3, ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + delay + 0.6);
+                osc.start(ctx.currentTime + delay);
+                osc.stop(ctx.currentTime + delay + 0.6);
+            });
+        } catch(e) {}
+    }
+
+    // ==================== التحقق من الاشتراكات المنتهية وعرض البانر ====================
+    function checkExpiredBanner() {
+        if (!loggedInUser) return;
+        const clients = loggedInUser.clients || [];
+        const today = new Date();
+        const expired = clients.filter(c => daysRemaining(c.endDate) < 0);
+        const expiringSoon = clients.filter(c => { const d = daysRemaining(c.endDate); return d >= 0 && d <= 7; });
+        const banner = document.getElementById('expiredBanner');
+        const bannerText = document.getElementById('expiredBannerText');
+        if (!banner) return;
+        let msgs = [];
+        if (expired.length > 0) msgs.push(`🔴 ${expired.length} اشتراك منتهي`);
+        if (expiringSoon.length > 0) msgs.push(`🟡 ${expiringSoon.length} اشتراك ينتهي خلال أسبوع`);
+        if (msgs.length > 0) {
+            bannerText.innerText = msgs.join('   |   ');
+            banner.classList.remove('hidden');
+        } else {
+            banner.classList.add('hidden');
+        }
+    }
+
+    // ==================== إصلاح التزامن - مزامنة localStorage عند التبديل بين التابات ====================
+    window.addEventListener('focus', () => {
+        const savedUsers = JSON.parse(localStorage.getItem('brandrim_users') || '[]');
+        users = savedUsers;
+        if (loggedInUser) {
+            const freshUser = users.find(u => u.email === loggedInUser.email);
+            if (freshUser) {
+                loggedInUser = freshUser;
+                renderDashboard();
+                renderNotifications();
+                checkExpiredBanner();
+            }
+        }
+    });
+
+    // مزامنة عند تغيير localStorage من تاب آخر
+    window.addEventListener('storage', (e) => {
+        if (e.key === 'brandrim_users') {
+            users = JSON.parse(e.newValue || '[]');
+            if (loggedInUser) {
+                const freshUser = users.find(u => u.email === loggedInUser.email);
+                if (freshUser) {
+                    loggedInUser = freshUser;
+                    renderDashboard();
+                    renderNotifications();
+                    checkExpiredBanner();
+                    showToast('🔄 تم تحديث البيانات تلقائياً');
+                }
+            }
+        }
+    });
+
+    // ==================== تنبيه يومي عند فتح التطبيق ====================
+    function checkDailyNotification() {
+        if (!loggedInUser) return;
+        const lastNotif = localStorage.getItem(`lastNotif_${loggedInUser.email}`);
+        const today = new Date().toISOString().slice(0,10);
+        if (lastNotif === today) return; // لا تكرر التنبيه في نفس اليوم
+        const clients = loggedInUser.clients || [];
+        const expiringSoon = clients.filter(c => { const d = daysRemaining(c.endDate); return d >= 0 && d <= 7; });
+        const expired = clients.filter(c => daysRemaining(c.endDate) < 0);
+        if (expiringSoon.length > 0 || expired.length > 0) {
+            playBellSound();
+            localStorage.setItem(`lastNotif_${loggedInUser.email}`, today);
+            if (expired.length > 0) {
+                setTimeout(() => showToast(`🔔 ${expired.length} اشتراك منتهي يحتاج تجديد!`), 800);
+            }
+            if (expiringSoon.length > 0) {
+                setTimeout(() => showToast(`⚠️ ${expiringSoon.length} اشتراك ينتهي هذا الأسبوع`), 1800);
+            }
+        }
+    }
+
+    // تشغيل التحقق عند تسجيل الدخول
+    const _origRenderDashboard = renderDashboard;
+    const _origDoLogin = document.getElementById('doLogin');
+
+    applyLanguage();
+</script>
+</body>
+</html>
